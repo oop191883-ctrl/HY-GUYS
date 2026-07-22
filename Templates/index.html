@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Web Coding Assistant</title>
+    <!-- Marked.js for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0d1117;
+            color: #c9d1d9;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            justify-content: space-between;
+            padding: 15px;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 12px;
+            font-size: 1.3rem;
+            color: #58a6ff;
+        }
+        .chat-container {
+            flex: 1;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .message {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+        .user-message {
+            background-color: #1f6feb;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+        .bot-message {
+            background-color: #21262d;
+            border: 1px solid #30363d;
+            color: #c9d1d9;
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+        /* Markdown Code Formatting Styling */
+        .bot-message pre {
+            background-color: #0d1117;
+            padding: 10px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin-top: 8px;
+            margin-bottom: 8px;
+            border: 1px solid #30363d;
+        }
+        .bot-message code {
+            font-family: 'Courier New', Courier, monospace;
+            color: #79c0ff;
+        }
+        .bot-message p {
+            margin-bottom: 8px;
+        }
+        .bot-message p:last-child {
+            margin-bottom: 0;
+        }
+        .input-container {
+            display: flex;
+            gap: 10px;
+        }
+        input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #30363d;
+            background-color: #161b22;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+        }
+        input:focus {
+            border-color: #58a6ff;
+        }
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background-color: #238636;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background-color: #2ea043;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>⚡ Advanced AI Coding Assistant</h2>
+
+    <div class="chat-container" id="chatBox">
+        <div class="message bot-message">Hello! Main poori formatting aur code blocks ke sath aapka code likhunga. Boliye kya banana hai?</div>
+    </div>
+
+    <div class="input-container">
+        <input type="text" id="userInput" placeholder="Jaise: Python ka code do..." autocomplete="off">
+        <button onclick="sendMessage()">Bhejo</button>
+    </div>
+
+    <script>
+        const inputField = document.getElementById("userInput");
+        inputField.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+        });
+
+        async function sendMessage() {
+            const message = inputField.value.trim();
+            if (!message) return;
+
+            const chatBox = document.getElementById("chatBox");
+
+            // User message add karein
+            const userDiv = document.createElement("div");
+            userDiv.className = "message user-message";
+            userDiv.textContent = message;
+            chatBox.appendChild(userDiv);
+
+            inputField.value = "";
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // Loading message
+            const botDiv = document.createElement("div");
+            botDiv.className = "message bot-message";
+            botDiv.textContent = "Code taiyar ho raha hai...";
+            chatBox.appendChild(botDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            try {
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await response.json();
+                
+                // Markdown formatting parse karein
+                botDiv.innerHTML = marked.parse(data.reply);
+            } catch (error) {
+                botDiv.textContent = "Error: " + error.message;
+            }
+
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    </script>
+</body>
+</html>
